@@ -1,0 +1,133 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:sensei_pets/core/helpers/assets.dart';
+import 'package:sensei_pets/core/helpers/spacing.dart';
+import 'package:sensei_pets/core/theme/colors_manager.dart';
+import 'package:sensei_pets/core/theme/text_styles.dart';
+import 'package:sensei_pets/features/pets/data/models/breeds_model/breeds_model.dart';
+
+class PetCard extends StatelessWidget {
+  final BreedsModel breed;
+  final bool isFavorite;
+  final VoidCallback onFavoriteTap;
+  final VoidCallback onCardTap;
+
+  const PetCard({
+    super.key,
+    required this.breed,
+    this.isFavorite = false,
+    required this.onFavoriteTap,
+    required this.onCardTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onCardTap,
+      child: Container(
+        margin: EdgeInsets.only(bottom: 16.h),
+        decoration: BoxDecoration(
+          color: ColorsManager.cardBackground,
+          borderRadius: BorderRadius.circular(16.r),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: .05),
+              blurRadius: 4.r,
+              spreadRadius: .5.r,
+              offset: const Offset(0, 0),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 120.w,
+              height: 116.h,
+              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+              child: ClipRRect(
+                borderRadius: BorderRadius.all(Radius.circular(16.r)),
+                child: breed.imageUrl.isNotEmpty
+                    ? CachedNetworkImage(
+                        imageUrl: breed.imageUrl,
+                        fit: BoxFit.cover,
+                        placeholder: (context, url) => Center(
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.w,
+                            color: ColorsManager.primary,
+                          ),
+                        ),
+                        errorWidget: (context, url, error) =>
+                            Image.asset(Assets.imagesCat, fit: BoxFit.cover),
+                      )
+                    : Image.asset(Assets.imagesCat, fit: BoxFit.cover),
+              ),
+            ),
+
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      breed.name ?? 'Unknown',
+                      style: TextStyles.font18BlackBold,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    verticalSpace(4),
+                    Text(
+                      'Affection: ${breed.affectionLevel ?? 0}/5',
+                      style: TextStyles.font14GreyNormal,
+                    ),
+                    Text(
+                      'Life Span: ${breed.lifeSpan ?? 'Unknown'}',
+                      style: TextStyles.font14GreyNormal,
+                    ),
+                    verticalSpace(8),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.location_on_rounded,
+                          size: 18.sp,
+                          color: ColorsManager.distance,
+                        ),
+                        horizontalSpace(2),
+                        Expanded(
+                          child: Text(
+                            breed.origin ?? 'Unknown origin',
+                            style: TextStyles.font14GreyNormal,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: EdgeInsets.only(right: 16.w),
+                child: GestureDetector(
+                  onTap: onFavoriteTap,
+                  child: SvgPicture.asset(
+                    isFavorite ? Assets.svgsHeart2 : Assets.svgsHeart,
+                    width: 30.w,
+                    height: 24.h,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
